@@ -3,428 +3,176 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>GeneCapsule — RBI Climate Compliance Suite Demo</title>
+<title>GeneCapsule — RBI Climate Compliance Suite</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@400;600;700&display=swap');
-
-  :root {
-    --forest:   #1A3A2A;
-    --mid:      #2C5F2D;
-    --leaf:     #3D8B37;
-    --gold:     #C8A96A;
-    --gold-lt:  #E8D5A3;
-    --cream:    #F7FAF7;
-    --white:    #FFFFFF;
-    --muted:    #5A6B5B;
-    --border:   #D4E4D5;
-    --red:      #C0392B;
-    --amber:    #E67E22;
-    --green:    #27AE60;
-    --blue:     #2980B9;
-    --text:     #1C2B1D;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'Inter', sans-serif;
-    background: var(--cream);
-    color: var(--text);
-    min-height: 100vh;
-  }
-
-  /* ── TOPNAV ── */
-  nav {
-    background: var(--forest);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 2rem;
-    height: 60px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
-  }
-  nav img { height: 36px; }
-  .nav-badge {
-    background: var(--gold);
-    color: var(--forest);
-    font-size: 0.7rem;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 20px;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-  .nav-links { display: flex; gap: 1.5rem; }
-  .nav-links a {
-    color: #9FD9A0;
-    font-size: 0.85rem;
-    text-decoration: none;
-    font-weight: 500;
-    transition: color 0.2s;
-  }
-  .nav-links a:hover, .nav-links a.active { color: var(--gold); }
-
-  /* ── HERO ── */
-  .hero {
-    background: linear-gradient(135deg, var(--forest) 0%, #1F4A30 60%, #2C5F2D 100%);
-    padding: 3.5rem 2rem 2.5rem;
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-  }
-  .hero::before {
-    content: '';
-    position: absolute;
-    top: -40px; right: -40px;
-    width: 280px; height: 280px;
-    border-radius: 50%;
-    background: rgba(200,169,106,0.07);
-  }
-  .hero-tag {
-    display: inline-block;
-    background: rgba(200,169,106,0.15);
-    border: 1px solid var(--gold);
-    color: var(--gold);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding: 4px 14px;
-    border-radius: 20px;
-    margin-bottom: 1rem;
-  }
-  .hero h1 {
-    font-family: 'Sora', sans-serif;
-    font-size: clamp(1.6rem, 4vw, 2.4rem);
-    color: var(--white);
-    font-weight: 700;
-    line-height: 1.2;
-    margin-bottom: 0.6rem;
-  }
-  .hero h1 span { color: var(--gold); }
-  .hero p {
-    color: #9FD9A0;
-    font-size: 0.95rem;
-    max-width: 560px;
-    margin: 0 auto 1.5rem;
-    line-height: 1.6;
-  }
-  .mandate-pills {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
-  }
-  .pill {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(200,169,106,0.3);
-    color: var(--gold-lt);
-    font-size: 0.75rem;
-    padding: 4px 12px;
-    border-radius: 20px;
-  }
-  .pill.live { border-color: #4CAF50; color: #81C784; }
-
-  /* ── MAIN LAYOUT ── */
-  .app {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 1.5rem 1rem 3rem;
-  }
-
-  /* ── SECTION TABS ── */
-  .tabs {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
-    border-bottom: 2px solid var(--border);
-    padding-bottom: 0;
-    flex-wrap: wrap;
-  }
-  .tab-btn {
-    background: none;
-    border: none;
-    padding: 0.6rem 1.2rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--muted);
-    cursor: pointer;
-    border-bottom: 3px solid transparent;
-    margin-bottom: -2px;
-    transition: all 0.2s;
-    font-family: 'Inter', sans-serif;
-  }
-  .tab-btn:hover { color: var(--mid); }
-  .tab-btn.active { color: var(--mid); border-bottom-color: var(--mid); font-weight: 600; }
-
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
-
-  /* ── CARDS ── */
-  .card {
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.5rem;
-    margin-bottom: 1rem;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-  }
-  .card-title {
-    font-family: 'Sora', sans-serif;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--forest);
-    margin-bottom: 0.25rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .card-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 1rem; }
-
-  /* ── FORM ELEMENTS ── */
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
-  @media(max-width:640px) { .form-grid, .form-grid-3 { grid-template-columns: 1fr; } }
-
-  .field { display: flex; flex-direction: column; gap: 0.3rem; }
-  label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-  input, select, textarea {
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    padding: 0.55rem 0.75rem;
-    font-size: 0.9rem;
-    font-family: 'Inter', sans-serif;
-    color: var(--text);
-    background: var(--cream);
-    transition: border-color 0.2s;
-    outline: none;
-    width: 100%;
-  }
-  input:focus, select:focus, textarea:focus { border-color: var(--mid); background: var(--white); }
-  textarea { resize: vertical; min-height: 80px; }
-
-  .btn {
-    background: var(--mid);
-    color: var(--white);
-    border: none;
-    padding: 0.65rem 1.5rem;
-    border-radius: 8px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: 'Inter', sans-serif;
-    transition: background 0.2s, transform 0.1s;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-  .btn:hover { background: var(--forest); }
-  .btn:active { transform: scale(0.98); }
-  .btn-gold { background: var(--gold); color: var(--forest); }
-  .btn-gold:hover { background: #b8944a; }
-  .btn-outline {
-    background: transparent;
-    border: 2px solid var(--mid);
-    color: var(--mid);
-  }
-  .btn-outline:hover { background: var(--mid); color: var(--white); }
-  .btn-sm { padding: 0.4rem 0.9rem; font-size: 0.8rem; }
-
-  /* ── PILLAR GRID ── */
-  .pillar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  @media(max-width:640px) { .pillar-grid { grid-template-columns: 1fr; } }
-
-  .pillar {
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    padding: 1rem;
-    background: var(--cream);
-    transition: border-color 0.2s;
-  }
-  .pillar:hover { border-color: var(--mid); }
-  .pillar-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 0.75rem;
-  }
-  .pillar-label {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--mid);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-  .score-badge {
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 2px 10px;
-    border-radius: 12px;
-  }
-  .score-high { background: #D4EDDA; color: #155724; }
-  .score-med  { background: #FFF3CD; color: #856404; }
-  .score-low  { background: #F8D7DA; color: #721C24; }
-
-  /* ── PROGRESS BAR ── */
-  .progress-wrap { margin: 0.4rem 0; }
-  .progress-label { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); margin-bottom: 3px; }
-  .progress-bar { height: 6px; background: var(--border); border-radius: 4px; overflow: hidden; }
-  .progress-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
-  .fill-green { background: var(--green); }
-  .fill-amber { background: var(--amber); }
-  .fill-red   { background: var(--red); }
-  .fill-blue  { background: var(--blue); }
-
-  /* ── STATUS TABLE ── */
-  .status-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-  .status-table th {
-    background: var(--forest);
-    color: var(--gold);
-    padding: 0.6rem 0.75rem;
-    text-align: left;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-  }
-  .status-table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
-  .status-table tr:last-child td { border-bottom: none; }
-  .status-table tr:hover td { background: #f0f7f1; }
-
-  .badge {
-    display: inline-block;
-    font-size: 0.7rem;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 10px;
-  }
-  .badge-green { background: #D4EDDA; color: #155724; }
-  .badge-amber { background: #FFF3CD; color: #856404; }
-  .badge-red   { background: #F8D7DA; color: #721C24; }
-  .badge-blue  { background: #D1ECF1; color: #0C5460; }
-  .badge-gray  { background: #E2E3E5; color: #383D41; }
-
-  /* ── SUMMARY BOXES ── */
-  .summary-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
-  @media(max-width:700px) { .summary-row { grid-template-columns: 1fr 1fr; } }
-
-  .summary-box {
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 1rem;
-    text-align: center;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-  }
-  .summary-num {
-    font-family: 'Sora', sans-serif;
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: var(--forest);
-    line-height: 1;
-    margin-bottom: 0.2rem;
-  }
-  .summary-num.gold { color: var(--gold); }
-  .summary-num.green { color: var(--green); }
-  .summary-num.amber { color: var(--amber); }
-  .summary-num.red   { color: var(--red); }
-  .summary-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 500; }
-
-  /* ── REPORT ── */
-  .report-section {
-    border-left: 4px solid var(--mid);
-    padding-left: 1rem;
-    margin-bottom: 1.25rem;
-  }
-  .report-section h3 { font-size: 0.9rem; font-weight: 700; color: var(--forest); margin-bottom: 0.4rem; }
-  .report-section p  { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
-  .report-section.amber { border-left-color: var(--amber); }
-  .report-section.red   { border-left-color: var(--red); }
-  .report-section.blue  { border-left-color: var(--blue); }
-
-  /* ── TIMELINE ── */
-  .timeline { position: relative; padding-left: 1.5rem; }
-  .timeline::before { content: ''; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: var(--border); }
-  .tl-item { position: relative; margin-bottom: 1rem; }
-  .tl-dot {
-    position: absolute;
-    left: -1.5rem;
-    top: 4px;
-    width: 14px; height: 14px;
-    border-radius: 50%;
-    border: 2px solid var(--white);
-    box-shadow: 0 0 0 2px var(--mid);
-  }
-  .tl-dot.done  { background: var(--green); box-shadow: 0 0 0 2px var(--green); }
-  .tl-dot.now   { background: var(--amber); box-shadow: 0 0 0 2px var(--amber); }
-  .tl-dot.next  { background: var(--border); box-shadow: 0 0 0 2px var(--border); }
-  .tl-title { font-size: 0.85rem; font-weight: 600; color: var(--text); }
-  .tl-date  { font-size: 0.75rem; color: var(--muted); }
-
-  /* ── ALERT ── */
-  .alert {
-    padding: 0.75rem 1rem;
-    border-radius: 8px;
-    font-size: 0.82rem;
-    margin-bottom: 1rem;
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-  .alert-amber { background: #FFF8E7; border: 1px solid #F0C060; color: #7A5200; }
-  .alert-green { background: #EAFAF1; border: 1px solid #82D9A0; color: #1A5C35; }
-  .alert-red   { background: #FDF0EF; border: 1px solid #E8A09A; color: #8B1A1A; }
-
-  /* ── FOOTER ── */
-  footer {
-    background: var(--forest);
-    color: #7A9A7B;
-    text-align: center;
-    padding: 1.25rem;
-    font-size: 0.75rem;
-  }
-  footer span { color: var(--gold); }
-
-  /* ── PRINT ── */
-  @media print {
-    nav, .tabs, .btn, footer { display: none; }
-    .tab-panel { display: block !important; }
-    .card { box-shadow: none; border: 1px solid #ccc; }
-  }
-
-  /* ── ANIMATIONS ── */
-  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
-  .fade-in { animation: fadeIn 0.4s ease forwards; }
-
-  .divider { height: 1px; background: var(--border); margin: 1.25rem 0; }
-  .flex-between { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
-  .mt-1 { margin-top: 0.5rem; }
-  .mt-2 { margin-top: 1rem; }
-  .text-sm { font-size: 0.8rem; color: var(--muted); }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@400;600;700&display=swap');
+:root{--forest:#1A3A2A;--mid:#2C5F2D;--leaf:#3D8B37;--gold:#C8A96A;--gold-lt:#E8D5A3;--cream:#F7FAF7;--white:#FFFFFF;--muted:#5A6B5B;--border:#D4E4D5;--red:#C0392B;--amber:#E67E22;--green:#27AE60;--blue:#2980B9;--text:#1C2B1D}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--text);min-height:100vh}
+nav{background:var(--forest);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:60px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.3)}
+nav img{height:36px}
+.nav-badge{background:var(--gold);color:var(--forest);font-size:.7rem;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:.05em;text-transform:uppercase}
+.nav-links{display:flex;gap:1.5rem}
+.nav-links a{color:#9FD9A0;font-size:.85rem;text-decoration:none;font-weight:500;transition:color .2s;cursor:pointer}
+.nav-links a:hover,.nav-links a.active{color:var(--gold)}
+.hero{background:linear-gradient(135deg,var(--forest) 0%,#1F4A30 60%,#2C5F2D 100%);padding:3rem 2rem 2rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-40px;right:-40px;width:280px;height:280px;border-radius:50%;background:rgba(200,169,106,.07)}
+.hero-tag{display:inline-block;background:rgba(200,169,106,.15);border:1px solid var(--gold);color:var(--gold);font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:4px 14px;border-radius:20px;margin-bottom:.8rem}
+.hero h1{font-family:'Sora',sans-serif;font-size:clamp(1.6rem,4vw,2.3rem);color:var(--white);font-weight:700;line-height:1.2;margin-bottom:.5rem}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#9FD9A0;font-size:.9rem;max-width:560px;margin:0 auto 1.2rem;line-height:1.6}
+.mandate-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
+.pill{background:rgba(255,255,255,.08);border:1px solid rgba(200,169,106,.3);color:var(--gold-lt);font-size:.75rem;padding:4px 12px;border-radius:20px}
+.pill.live{border-color:#4CAF50;color:#81C784}
+.app{max-width:1100px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.tabs{display:flex;gap:.5rem;margin-bottom:1.5rem;border-bottom:2px solid var(--border);flex-wrap:wrap}
+.tab-btn{background:none;border:none;padding:.6rem 1.2rem;font-size:.875rem;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s;font-family:'Inter',sans-serif}
+.tab-btn:hover{color:var(--mid)}
+.tab-btn.active{color:var(--mid);border-bottom-color:var(--mid);font-weight:600}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1rem;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.card-title{font-family:'Sora',sans-serif;font-size:1rem;font-weight:600;color:var(--forest);margin-bottom:.25rem;display:flex;align-items:center;gap:.5rem}
+.card-sub{font-size:.8rem;color:var(--muted);margin-bottom:1rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+@media(max-width:640px){.form-grid,.form-grid-3{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:.3rem}
+label{font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea{border:1.5px solid var(--border);border-radius:8px;padding:.55rem .75rem;font-size:.9rem;font-family:'Inter',sans-serif;color:var(--text);background:var(--cream);transition:border-color .2s;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--mid);background:var(--white)}
+textarea{resize:vertical;min-height:80px}
+.btn{background:var(--mid);color:var(--white);border:none;padding:.65rem 1.5rem;border-radius:8px;font-size:.875rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:background .2s,transform .1s;display:inline-flex;align-items:center;gap:.4rem}
+.btn:hover{background:var(--forest)}
+.btn:active{transform:scale(.98)}
+.btn-gold{background:var(--gold);color:var(--forest)}
+.btn-gold:hover{background:#b8944a}
+.btn-outline{background:transparent;border:2px solid var(--mid);color:var(--mid)}
+.btn-outline:hover{background:var(--mid);color:var(--white)}
+.btn-sm{padding:.4rem .9rem;font-size:.8rem}
+.btn-red{background:var(--red);color:var(--white)}
+.btn-red:hover{background:#a93226}
+.pillar-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:640px){.pillar-grid{grid-template-columns:1fr}}
+.pillar{border:1.5px solid var(--border);border-radius:10px;padding:1rem;background:var(--cream);transition:border-color .2s}
+.pillar:hover{border-color:var(--mid)}
+.pillar-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.pillar-label{font-size:.8rem;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.05em}
+.score-badge{font-size:.75rem;font-weight:700;padding:2px 10px;border-radius:12px}
+.score-high{background:#D4EDDA;color:#155724}
+.score-med{background:#FFF3CD;color:#856404}
+.score-low{background:#F8D7DA;color:#721C24}
+.progress-wrap{margin:.4rem 0}
+.progress-label{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-bottom:3px}
+.progress-bar{height:6px;background:var(--border);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;transition:width 1s ease}
+.fill-green{background:var(--green)}
+.fill-amber{background:var(--amber)}
+.fill-red{background:var(--red)}
+.fill-blue{background:var(--blue)}
+.status-table{width:100%;border-collapse:collapse;font-size:.85rem}
+.status-table th{background:var(--forest);color:var(--gold);padding:.6rem .75rem;text-align:left;font-size:.75rem;font-weight:600;letter-spacing:.04em}
+.status-table td{padding:.6rem .75rem;border-bottom:1px solid var(--border);vertical-align:middle}
+.status-table tr:last-child td{border-bottom:none}
+.status-table tr:hover td{background:#f0f7f1}
+.badge{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:10px}
+.badge-green{background:#D4EDDA;color:#155724}
+.badge-amber{background:#FFF3CD;color:#856404}
+.badge-red{background:#F8D7DA;color:#721C24}
+.badge-blue{background:#D1ECF1;color:#0C5460}
+.badge-gray{background:#E2E3E5;color:#383D41}
+.summary-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+@media(max-width:700px){.summary-row{grid-template-columns:1fr 1fr}}
+.summary-box{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1rem;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.04);transition:transform .2s}
+.summary-box:hover{transform:translateY(-2px)}
+.summary-num{font-family:'Sora',sans-serif;font-size:1.8rem;font-weight:700;color:var(--forest);line-height:1;margin-bottom:.2rem}
+.summary-num.gold{color:var(--gold)}
+.summary-num.green{color:var(--green)}
+.summary-num.amber{color:var(--amber)}
+.summary-num.red{color:var(--red)}
+.summary-lbl{font-size:.72rem;color:var(--muted);font-weight:500}
+.report-section{border-left:4px solid var(--mid);padding-left:1rem;margin-bottom:1.25rem}
+.report-section h3{font-size:.9rem;font-weight:700;color:var(--forest);margin-bottom:.4rem}
+.report-section p{font-size:.82rem;color:var(--muted);line-height:1.6}
+.report-section.amber{border-left-color:var(--amber)}
+.report-section.red{border-left-color:var(--red)}
+.report-section.blue{border-left-color:var(--blue)}
+.timeline{position:relative;padding-left:1.5rem}
+.timeline::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:1rem}
+.tl-dot{position:absolute;left:-1.5rem;top:4px;width:14px;height:14px;border-radius:50%;border:2px solid var(--white)}
+.tl-dot.done{background:var(--green);box-shadow:0 0 0 2px var(--green)}
+.tl-dot.now{background:var(--amber);box-shadow:0 0 0 2px var(--amber)}
+.tl-dot.next{background:var(--border);box-shadow:0 0 0 2px var(--border)}
+.tl-title{font-size:.85rem;font-weight:600;color:var(--text)}
+.tl-date{font-size:.75rem;color:var(--muted)}
+.alert{padding:.75rem 1rem;border-radius:8px;font-size:.82rem;margin-bottom:1rem;display:flex;align-items:flex-start;gap:.5rem}
+.alert-amber{background:#FFF8E7;border:1px solid #F0C060;color:#7A5200}
+.alert-green{background:#EAFAF1;border:1px solid #82D9A0;color:#1A5C35}
+.alert-red{background:#FDF0EF;border:1px solid #E8A09A;color:#8B1A1A}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+@media(max-width:700px){.chart-row{grid-template-columns:1fr}}
+.chart-box{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.2rem;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.chart-box canvas{max-height:220px}
+.gauge-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem 0}
+.scenario-card{border:1.5px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:.75rem;transition:border-color .2s}
+.scenario-card:hover{border-color:var(--mid)}
+.scenario-card.active-scenario{border-color:var(--gold);background:#FFFDF5}
+.scenario-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+.scenario-title{font-weight:700;font-size:.9rem}
+.temp-badge{padding:3px 10px;border-radius:12px;font-size:.75rem;font-weight:700}
+.temp-15{background:#D4EDDA;color:#155724}
+.temp-2{background:#FFF3CD;color:#856404}
+.temp-4{background:#F8D7DA;color:#721C24}
+.impact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.5rem}
+.impact-item{text-align:center;padding:.5rem;background:var(--cream);border-radius:8px}
+.impact-val{font-weight:700;font-size:1rem;color:var(--forest)}
+.impact-lbl{font-size:.7rem;color:var(--muted);margin-top:2px}
+.pilot-form{background:linear-gradient(135deg,var(--forest),#1F4A30);border-radius:16px;padding:2rem;margin-top:1rem;color:var(--white)}
+.pilot-form h2{font-family:'Sora',sans-serif;font-size:1.3rem;color:var(--gold);margin-bottom:.4rem}
+.pilot-form p{font-size:.85rem;color:#9FD9A0;margin-bottom:1.2rem}
+.pilot-form label{color:#9FD9A0}
+.pilot-form input,.pilot-form select,.pilot-form textarea{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:var(--white)}
+.pilot-form input::placeholder,.pilot-form textarea::placeholder{color:rgba(255,255,255,.4)}
+.pilot-form input:focus,.pilot-form select:focus,.pilot-form textarea:focus{background:rgba(255,255,255,.15);border-color:var(--gold)}
+footer{background:var(--forest);color:#7A9A7B;text-align:center;padding:1.25rem;font-size:.75rem}
+footer span{color:var(--gold)}
+footer a{color:var(--gold);text-decoration:none}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .4s ease forwards}
+.divider{height:1px;background:var(--border);margin:1.25rem 0}
+.flex-between{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.mt-1{margin-top:.5rem}
+.mt-2{margin-top:1rem}
+.text-sm{font-size:.8rem;color:var(--muted)}
+.success-banner{background:#EAFAF1;border:1.5px solid var(--green);border-radius:10px;padding:1rem 1.25rem;display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.success-banner .icon{font-size:1.5rem}
+.success-banner strong{color:var(--green);font-size:.95rem}
+.success-banner p{font-size:.8rem;color:var(--muted);margin-top:.1rem}
+@media print{nav,.tabs,.btn,footer,.pilot-form{display:none}.tab-panel{display:block!important}.card{box-shadow:none;border:1px solid #ccc}}
 </style>
 </head>
 <body>
 
-<!-- NAV -->
 <nav>
-  <img src="data:image/png;base64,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" alt="GeneCapsule"/>
+  <img src="data:image/png;base64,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" alt="GeneCapsule"/>
   <div class="nav-links">
-    <a href="#" class="active" onclick="showTab('dashboard')">Dashboard</a>
-    <a href="#" onclick="showTab('data-entry')">Data Entry</a>
-    <a href="#" onclick="showTab('green-deposits')">Green Deposits</a>
-    <a href="#" onclick="showTab('report')">Generate Report</a>
+    <a onclick="showTab('dashboard')" class="active">Dashboard</a>
+    <a onclick="showTab('data-entry')">Data Entry</a>
+    <a onclick="showTab('scenario')">Scenario Analysis</a>
+    <a onclick="showTab('green-deposits')">Green Deposits</a>
+    <a onclick="showTab('report')">Generate Report</a>
+    <a onclick="showTab('pilot')">Request Pilot</a>
   </div>
-  <span class="nav-badge">Demo v1.0</span>
+  <span class="nav-badge">Level 2 Demo</span>
 </nav>
 
-<!-- HERO -->
 <div class="hero">
   <div class="hero-tag">🏦 RBIH Bank-Fintech Showcase 2026</div>
   <h1>RBI Climate <span>Compliance Suite</span></h1>
-  <p>Automate mandatory climate risk disclosures & green deposit reporting for Indian banks — aligned to RBI's FY2025-26 framework.</p>
+  <p>Automate mandatory climate risk disclosures & green deposit reporting — aligned to RBI's FY2025-26 framework.</p>
   <div class="mandate-pills">
     <span class="pill live">✓ Green Deposits Framework — Live Jun 2023</span>
     <span class="pill">⚡ Climate Disclosure — Mandatory FY2025-26</span>
@@ -432,154 +180,98 @@
   </div>
 </div>
 
-<!-- APP -->
 <div class="app">
   <div class="tabs">
     <button class="tab-btn active" onclick="showTab('dashboard')">📊 Dashboard</button>
-    <button class="tab-btn" onclick="showTab('data-entry')">📝 Bank Data Entry</button>
+    <button class="tab-btn" onclick="showTab('data-entry')">📝 Data Entry</button>
+    <button class="tab-btn" onclick="showTab('scenario')">🌡️ Scenario Analysis</button>
     <button class="tab-btn" onclick="showTab('green-deposits')">🌿 Green Deposits</button>
     <button class="tab-btn" onclick="showTab('report')">📄 RBI Report</button>
+    <button class="tab-btn" onclick="showTab('pilot')">🤝 Request Pilot</button>
   </div>
 
   <!-- ══ TAB 1: DASHBOARD ══ -->
   <div id="tab-dashboard" class="tab-panel active fade-in">
-
-    <div class="alert alert-amber">
-      ⚠️ <div><strong>Action Required:</strong> FY2025-26 climate disclosures due. Governance & Strategy pillars at partial completion. Review and complete before board submission.</div>
-    </div>
+    <div class="alert alert-amber">⚠️ <div><strong>Action Required:</strong> FY2025-26 climate disclosures due. Governance & Strategy pillars at partial completion. Review and complete before board submission.</div></div>
 
     <div class="summary-row">
-      <div class="summary-box">
-        <div class="summary-num green">68%</div>
-        <div class="summary-lbl">Overall Compliance Score</div>
+      <div class="summary-box"><div class="summary-num green" id="dash-score">68%</div><div class="summary-lbl">Overall Compliance Score</div></div>
+      <div class="summary-box"><div class="summary-num amber" id="dash-pillars">2</div><div class="summary-lbl">Pillars Needing Action</div></div>
+      <div class="summary-box"><div class="summary-num gold">₹240Cr</div><div class="summary-lbl">Green Deposits Tracked</div></div>
+      <div class="summary-box"><div class="summary-num red">22 days</div><div class="summary-lbl">To Board Submission</div></div>
+    </div>
+
+    <!-- Charts row -->
+    <div class="chart-row">
+      <div class="chart-box">
+        <div class="card-title" style="margin-bottom:.75rem">📊 Pillar Compliance Scores</div>
+        <canvas id="pillarChart"></canvas>
       </div>
-      <div class="summary-box">
-        <div class="summary-num amber">2</div>
-        <div class="summary-lbl">Pillars Needing Action</div>
+      <div class="chart-box">
+        <div class="card-title" style="margin-bottom:.75rem">🏭 Portfolio Climate Risk Exposure</div>
+        <canvas id="sectorChart"></canvas>
       </div>
-      <div class="summary-box">
-        <div class="summary-num gold">₹240Cr</div>
-        <div class="summary-lbl">Green Deposits Tracked</div>
+    </div>
+
+    <div class="chart-row">
+      <div class="chart-box">
+        <div class="card-title" style="margin-bottom:.75rem">💨 Emissions Breakdown (tCO₂e)</div>
+        <canvas id="emissionsChart"></canvas>
       </div>
-      <div class="summary-box">
-        <div class="summary-num red">22 days</div>
-        <div class="summary-lbl">To Board Submission</div>
+      <div class="chart-box">
+        <div class="card-title" style="margin-bottom:.5rem">🎯 Compliance Gauge</div>
+        <div class="gauge-wrap">
+          <canvas id="gaugeChart" style="max-height:180px"></canvas>
+          <div style="font-family:'Sora',sans-serif;font-size:2rem;font-weight:700;color:var(--forest);margin-top:.5rem" id="gaugeLabel">68%</div>
+          <div style="font-size:.8rem;color:var(--muted)">Overall RBI Compliance Score</div>
+        </div>
       </div>
     </div>
 
     <!-- 4 Pillars -->
     <div class="card">
       <div class="card-title">📌 RBI Climate Disclosure — 4 Pillars (FY2025-26)</div>
-      <div class="card-sub">Mapped to RBI Climate Risk Directions & TCFD framework</div>
+      <div class="card-sub">Scores update live as you enter data in the Data Entry tab</div>
       <div class="pillar-grid">
-
         <div class="pillar">
-          <div class="pillar-header">
-            <span class="pillar-label">Pillar 1 — Governance</span>
-            <span class="score-badge score-high">78%</span>
-          </div>
-          <div class="progress-wrap">
-            <div class="progress-label"><span>Board oversight documented</span><span>✓</span></div>
-            <div class="progress-bar"><div class="progress-fill fill-green" style="width:78%"></div></div>
-          </div>
-          <div class="progress-wrap">
-            <div class="progress-label"><span>Climate risk committee</span><span>✓</span></div>
-            <div class="progress-bar"><div class="progress-fill fill-green" style="width:90%"></div></div>
-          </div>
-          <div class="progress-wrap">
-            <div class="progress-label"><span>Management responsibilities</span><span>⚠</span></div>
-            <div class="progress-bar"><div class="progress-fill fill-amber" style="width:55%"></div></div>
-          </div>
+          <div class="pillar-header"><span class="pillar-label">Pillar 1 — Governance</span><span class="score-badge score-high" id="p1-score">78%</span></div>
+          <div class="progress-wrap"><div class="progress-label"><span>Board oversight documented</span><span>✓</span></div><div class="progress-bar"><div class="progress-fill fill-green" style="width:78%"></div></div></div>
+          <div class="progress-wrap"><div class="progress-label"><span>Climate risk committee</span><span>✓</span></div><div class="progress-bar"><div class="progress-fill fill-green" style="width:90%"></div></div></div>
+          <div class="progress-wrap"><div class="progress-label"><span>Management responsibilities</span><span>⚠</span></div><div class="progress-bar"><div class="progress-fill fill-amber" style="width:55%"></div></div></div>
           <div class="mt-1"><button class="btn btn-sm btn-outline" onclick="showTab('data-entry')">Complete →</button></div>
         </div>
-
         <div class="pillar">
-          <div class="pillar-header">
-            <span class="pillar-label">Pillar 2 — Strategy</span>
-            <span class="score-badge score-med">54%</span>
-          </div>
-          <div class="progress-wrap">
-            <div class="progress-label"><span>Short-term climate risks identified</span><span>✓</span></div>
-            <div class="progress-bar"><div class="progress-fill fill-green" style="width:80%"></div></div>
-          </div>
-          <div class="progress-wrap">
-            <div class="progress-label"><span>Transition risk scenarios</span><span>⚠</span></div>
-            <div class="progress-bar"><div class="progress-fill fill-amber" style="width:40%"></div></div>
-          </div>
-          <div class="progress-wrap">
-            <div class="progress-label"><span>Physical risk mapping</span><span>✗</span></div>
-            <div class="progress-bar"><div class="progress-fill fill-red" style="width:20%"></div></div>
-          </div>
-          <div class="mt-1"><button class="btn btn-sm btn-outline" onclick="showTab('data-entry')">Complete →</button></div>
+          <div class="pillar-header"><span class="pillar-label">Pillar 2 — Strategy</span><span class="score-badge score-med" id="p2-score">54%</span></div>
+          <div class="progress-wrap"><div class="progress-label"><span>Short-term risks identified</span><span>✓</span></div><div class="progress-bar"><div class="progress-fill fill-green" style="width:80%"></div></div></div>
+          <div class="progress-wrap"><div class="progress-label"><span>Transition risk scenarios</span><span>⚠</span></div><div class="progress-bar"><div class="progress-fill fill-amber" style="width:40%"></div></div></div>
+          <div class="progress-wrap"><div class="progress-label"><span>Physical risk mapping</span><span>✗</span></div><div class="progress-bar"><div class="progress-fill fill-red" style="width:20%"></div></div></div>
+          <div class="mt-1"><button class="btn btn-sm btn-outline" onclick="showTab('scenario')">Run Scenario →</button></div>
         </div>
-
         <div class="pillar">
-          <div class="pillar-header">
-            <span class="pillar-label">Pillar 3 — Risk Management</span>
-            <span class="score-badge score-high">82%</span>
-          </div>
-          <div class="progress-wrap">
-            <div class="progress-label"><span>Climate risk identification process</span><span>✓</span></div>
-            <div class="progress-bar"><div class="progress-fill fill-green" style="width:85%"></div></div>
-          </div>
-          <div class="progress-wrap">
-            <div class="progress-label"><span>Portfolio exposure assessment</span><span>✓</span></div>
-            <div class="progress-bar"><div class="progress-fill fill-green" style="width:78%"></div></div>
-          </div>
-          <div class="progress-wrap">
-            <div class="progress-label"><span>Integration into credit decisions</span><span>✓</span></div>
-            <div class="progress-bar"><div class="progress-fill fill-green" style="width:82%"></div></div>
-          </div>
+          <div class="pillar-header"><span class="pillar-label">Pillar 3 — Risk Management</span><span class="score-badge score-high" id="p3-score">82%</span></div>
+          <div class="progress-wrap"><div class="progress-label"><span>Climate risk identification</span><span>✓</span></div><div class="progress-bar"><div class="progress-fill fill-green" style="width:85%"></div></div></div>
+          <div class="progress-wrap"><div class="progress-label"><span>Portfolio exposure assessment</span><span>✓</span></div><div class="progress-bar"><div class="progress-fill fill-green" style="width:78%"></div></div></div>
+          <div class="progress-wrap"><div class="progress-label"><span>Integration into credit decisions</span><span>✓</span></div><div class="progress-bar"><div class="progress-fill fill-green" style="width:82%"></div></div></div>
           <div class="mt-1"><span class="badge badge-green">On Track</span></div>
         </div>
-
         <div class="pillar">
-          <div class="pillar-header">
-            <span class="pillar-label">Pillar 4 — Metrics & Targets</span>
-            <span class="score-badge score-med">61%</span>
-          </div>
-          <div class="progress-wrap">
-            <div class="progress-label"><span>Scope 1 & 2 emissions</span><span>✓</span></div>
-            <div class="progress-bar"><div class="progress-fill fill-green" style="width:90%"></div></div>
-          </div>
-          <div class="progress-wrap">
-            <div class="progress-label"><span>Financed emissions (Scope 3)</span><span>⚠</span></div>
-            <div class="progress-bar"><div class="progress-fill fill-amber" style="width:45%"></div></div>
-          </div>
-          <div class="progress-wrap">
-            <div class="progress-label"><span>Net zero targets set</span><span>⚠</span></div>
-            <div class="progress-bar"><div class="progress-fill fill-amber" style="width:50%"></div></div>
-          </div>
+          <div class="pillar-header"><span class="pillar-label">Pillar 4 — Metrics & Targets</span><span class="score-badge score-med" id="p4-score">61%</span></div>
+          <div class="progress-wrap"><div class="progress-label"><span>Scope 1 & 2 emissions</span><span>✓</span></div><div class="progress-bar"><div class="progress-fill fill-green" style="width:90%"></div></div></div>
+          <div class="progress-wrap"><div class="progress-label"><span>Financed emissions (Scope 3)</span><span>⚠</span></div><div class="progress-bar"><div class="progress-fill fill-amber" style="width:45%"></div></div></div>
+          <div class="progress-wrap"><div class="progress-label"><span>Net zero targets set</span><span>⚠</span></div><div class="progress-bar"><div class="progress-fill fill-amber" style="width:50%"></div></div></div>
           <div class="mt-1"><button class="btn btn-sm btn-outline" onclick="showTab('data-entry')">Complete →</button></div>
         </div>
       </div>
     </div>
 
-    <!-- Regulatory timeline -->
     <div class="card">
       <div class="card-title">📅 Regulatory Timeline</div>
       <div class="card-sub">Your compliance milestones</div>
       <div class="timeline">
-        <div class="tl-item">
-          <div class="tl-dot done"></div>
-          <div class="tl-title">Green Deposits Framework</div>
-          <div class="tl-date">June 2023 — <span style="color:var(--green)">Active</span></div>
-        </div>
-        <div class="tl-item">
-          <div class="tl-dot now"></div>
-          <div class="tl-title">Governance & Strategy Disclosures — MANDATORY</div>
-          <div class="tl-date">FY2025-26 — <span style="color:var(--amber)">Due Now</span></div>
-        </div>
-        <div class="tl-item">
-          <div class="tl-dot next"></div>
-          <div class="tl-title">Metrics & Targets Disclosures — MANDATORY</div>
-          <div class="tl-date">FY2027-28 — Upcoming</div>
-        </div>
-        <div class="tl-item">
-          <div class="tl-dot next"></div>
-          <div class="tl-title">SEBI BRSR Core Cross-referencing</div>
-          <div class="tl-date">Ongoing — Listed entities</div>
-        </div>
+        <div class="tl-item"><div class="tl-dot done"></div><div class="tl-title">Green Deposits Framework</div><div class="tl-date">June 2023 — <span style="color:var(--green)">Active</span></div></div>
+        <div class="tl-item"><div class="tl-dot now"></div><div class="tl-title">Governance & Strategy Disclosures — MANDATORY</div><div class="tl-date">FY2025-26 — <span style="color:var(--amber)">Due Now</span></div></div>
+        <div class="tl-item"><div class="tl-dot next"></div><div class="tl-title">Metrics & Targets Disclosures — MANDATORY</div><div class="tl-date">FY2027-28 — Upcoming</div></div>
+        <div class="tl-item"><div class="tl-dot next"></div><div class="tl-title">SEBI BRSR Core Cross-referencing</div><div class="tl-date">Ongoing — Listed entities</div></div>
       </div>
     </div>
   </div>
@@ -590,274 +282,171 @@
       <div class="card-title">🏛️ Bank Profile</div>
       <div class="card-sub">Basic institution details for RBI report header</div>
       <div class="form-grid">
-        <div class="field">
-          <label>Bank Name</label>
-          <input type="text" value="Demo Bank Ltd." id="bankName"/>
-        </div>
-        <div class="field">
-          <label>RBI Registration No.</label>
-          <input type="text" placeholder="e.g. RBI/2024/001"/>
-        </div>
-        <div class="field">
-          <label>Reporting Period</label>
-          <select>
-            <option>FY 2025-26</option>
-            <option>FY 2024-25</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Total Assets (₹ Crore)</label>
-          <input type="number" value="18500" id="totalAssets"/>
-        </div>
+        <div class="field"><label>Bank Name</label><input type="text" id="bankName" value="Demo Bank Ltd." oninput="updateReport()"/></div>
+        <div class="field"><label>RBI Registration No.</label><input type="text" id="bankReg" placeholder="e.g. RBI/2024/001"/></div>
+        <div class="field"><label>Reporting Period</label><select id="reportPeriod"><option>FY 2025-26</option><option>FY 2024-25</option></select></div>
+        <div class="field"><label>Total Assets (₹ Crore)</label><input type="number" id="totalAssets" value="18500" oninput="updateCharts()"/></div>
       </div>
     </div>
 
     <div class="card">
       <div class="card-title">🏭 Portfolio Exposure by Sector</div>
-      <div class="card-sub">Enter loan book exposure to climate-sensitive sectors</div>
+      <div class="card-sub">Enter loan book exposure — scores and charts update live</div>
       <table class="status-table">
-        <thead>
-          <tr>
-            <th>Sector</th>
-            <th>Exposure (₹ Cr)</th>
-            <th>% of Portfolio</th>
-            <th>Physical Risk</th>
-            <th>Transition Risk</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Agriculture</td>
-            <td><input type="number" value="2400" style="width:90px;padding:4px 6px"/></td>
-            <td>13%</td>
-            <td><span class="badge badge-red">High</span></td>
-            <td><span class="badge badge-amber">Medium</span></td>
-          </tr>
-          <tr>
-            <td>Real Estate</td>
-            <td><input type="number" value="3200" style="width:90px;padding:4px 6px"/></td>
-            <td>17%</td>
-            <td><span class="badge badge-amber">Medium</span></td>
-            <td><span class="badge badge-amber">Medium</span></td>
-          </tr>
-          <tr>
-            <td>Manufacturing</td>
-            <td><input type="number" value="4100" style="width:90px;padding:4px 6px"/></td>
-            <td>22%</td>
-            <td><span class="badge badge-green">Low</span></td>
-            <td><span class="badge badge-red">High</span></td>
-          </tr>
-          <tr>
-            <td>Infrastructure</td>
-            <td><input type="number" value="2800" style="width:90px;padding:4px 6px"/></td>
-            <td>15%</td>
-            <td><span class="badge badge-amber">Medium</span></td>
-            <td><span class="badge badge-amber">Medium</span></td>
-          </tr>
-          <tr>
-            <td>Energy (Fossil)</td>
-            <td><input type="number" value="1200" style="width:90px;padding:4px 6px"/></td>
-            <td>6%</td>
-            <td><span class="badge badge-green">Low</span></td>
-            <td><span class="badge badge-red">High</span></td>
-          </tr>
-          <tr>
-            <td>Renewable Energy</td>
-            <td><input type="number" value="680" style="width:90px;padding:4px 6px"/></td>
-            <td>4%</td>
-            <td><span class="badge badge-green">Low</span></td>
-            <td><span class="badge badge-green">Low</span></td>
-          </tr>
+        <thead><tr><th>Sector</th><th>Exposure (₹ Cr)</th><th>% of Portfolio</th><th>Physical Risk</th><th>Transition Risk</th></tr></thead>
+        <tbody id="sectorTableBody">
+          <tr><td>Agriculture</td><td><input type="number" value="2400" style="width:90px;padding:4px 6px" oninput="updateCharts()"/></td><td id="agri-pct">13%</td><td><span class="badge badge-red">High</span></td><td><span class="badge badge-amber">Medium</span></td></tr>
+          <tr><td>Real Estate</td><td><input type="number" value="3200" style="width:90px;padding:4px 6px" oninput="updateCharts()"/></td><td id="re-pct">17%</td><td><span class="badge badge-amber">Medium</span></td><td><span class="badge badge-amber">Medium</span></td></tr>
+          <tr><td>Manufacturing</td><td><input type="number" value="4100" style="width:90px;padding:4px 6px" oninput="updateCharts()"/></td><td id="mfg-pct">22%</td><td><span class="badge badge-green">Low</span></td><td><span class="badge badge-red">High</span></td></tr>
+          <tr><td>Infrastructure</td><td><input type="number" value="2800" style="width:90px;padding:4px 6px" oninput="updateCharts()"/></td><td id="infra-pct">15%</td><td><span class="badge badge-amber">Medium</span></td><td><span class="badge badge-amber">Medium</span></td></tr>
+          <tr><td>Energy (Fossil)</td><td><input type="number" value="1200" style="width:90px;padding:4px 6px" oninput="updateCharts()"/></td><td id="energy-pct">6%</td><td><span class="badge badge-green">Low</span></td><td><span class="badge badge-red">High</span></td></tr>
+          <tr><td>Renewable Energy</td><td><input type="number" value="680" style="width:90px;padding:4px 6px" oninput="updateCharts()"/></td><td id="renew-pct">4%</td><td><span class="badge badge-green">Low</span></td><td><span class="badge badge-green">Low</span></td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="card">
       <div class="card-title">💨 Emissions Data</div>
-      <div class="card-sub">Own operations (Scope 1 & 2) and financed emissions (Scope 3)</div>
+      <div class="card-sub">Own operations (Scope 1 & 2) and financed emissions (Scope 3) — updates charts live</div>
       <div class="form-grid-3">
-        <div class="field">
-          <label>Scope 1 (tCO₂e)</label>
-          <input type="number" value="1240"/>
-        </div>
-        <div class="field">
-          <label>Scope 2 (tCO₂e)</label>
-          <input type="number" value="3860"/>
-        </div>
-        <div class="field">
-          <label>Scope 3 Financed (tCO₂e)</label>
-          <input type="number" value="284000" placeholder="Financed emissions"/>
-        </div>
+        <div class="field"><label>Scope 1 (tCO₂e)</label><input type="number" id="scope1" value="1240" oninput="updateCharts()"/></div>
+        <div class="field"><label>Scope 2 (tCO₂e)</label><input type="number" id="scope2" value="3860" oninput="updateCharts()"/></div>
+        <div class="field"><label>Scope 3 Financed (tCO₂e)</label><input type="number" id="scope3" value="284000" oninput="updateCharts()"/></div>
       </div>
-      <div class="mt-2">
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 Governance & Strategy Inputs</div>
+      <div class="card-sub">Completing these fields improves your pillar scores</div>
+      <div class="form-grid">
+        <div class="field"><label>Board Climate Committee established?</label><select id="boardCommittee" onchange="recalcScores()"><option value="yes">Yes</option><option value="partial">Partial</option><option value="no">No</option></select></div>
+        <div class="field"><label>Climate Risk in Board Strategy?</label><select id="boardStrategy" onchange="recalcScores()"><option value="yes">Yes — fully embedded</option><option value="partial">Partial</option><option value="no">No</option></select></div>
+        <div class="field"><label>Scenario Analysis completed?</label><select id="scenarioStatus" onchange="recalcScores()"><option value="no">Not yet</option><option value="partial">In progress</option><option value="yes">Yes — completed</option></select></div>
+        <div class="field"><label>Net Zero target adopted?</label><select id="netZero" onchange="recalcScores()"><option value="no">Not yet</option><option value="partial">Under consideration</option><option value="yes">Yes — SBTi aligned</option></select></div>
+      </div>
+      <div class="mt-2 flex-between">
+        <div id="score-feedback" class="text-sm" style="color:var(--mid)">✓ Adjust inputs above to see your compliance score update live on the Dashboard</div>
         <button class="btn" onclick="showTab('report')">⚡ Generate RBI Report</button>
       </div>
     </div>
   </div>
 
-  <!-- ══ TAB 3: GREEN DEPOSITS ══ -->
-  <div id="tab-green-deposits" class="tab-panel fade-in">
-
-    <div class="alert alert-green">
-      ✅ <div><strong>Green Deposits Framework Active</strong> — Annual third-party verification report due before 31 March 2026. 3 projects require updated impact data.</div>
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-box">
-        <div class="summary-num gold">₹240Cr</div>
-        <div class="summary-lbl">Total Green Deposits Raised</div>
-      </div>
-      <div class="summary-box">
-        <div class="summary-num green">₹218Cr</div>
-        <div class="summary-lbl">Allocated to Projects</div>
-      </div>
-      <div class="summary-box">
-        <div class="summary-num amber">₹22Cr</div>
-        <div class="summary-lbl">Unallocated Balance</div>
-      </div>
-      <div class="summary-box">
-        <div class="summary-num green">6</div>
-        <div class="summary-lbl">Active Green Projects</div>
-      </div>
-    </div>
-
+  <!-- ══ TAB 3: SCENARIO ANALYSIS ══ -->
+  <div id="tab-scenario" class="tab-panel fade-in">
     <div class="card">
-      <div class="card-title">🌿 Green Project Allocation Tracker</div>
-      <div class="card-sub">Aligned to RBI eligible categories — Oct 2025 guidelines</div>
-      <table class="status-table">
-        <thead>
-          <tr>
-            <th>Project</th>
-            <th>Category</th>
-            <th>Allocated (₹Cr)</th>
-            <th>CO₂ Saved (tCO₂e)</th>
-            <th>Status</th>
-            <th>Verification</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Solar Farm — Rajasthan</strong></td>
-            <td><span class="badge badge-green">Renewable Energy</span></td>
-            <td>85</td>
-            <td>42,000</td>
-            <td><span class="badge badge-green">Active</span></td>
-            <td><span class="badge badge-green">Verified</span></td>
-          </tr>
-          <tr>
-            <td><strong>Green Housing — Chennai</strong></td>
-            <td><span class="badge badge-blue">Green Buildings</span></td>
-            <td>62</td>
-            <td>8,400</td>
-            <td><span class="badge badge-green">Active</span></td>
-            <td><span class="badge badge-amber">Pending</span></td>
-          </tr>
-          <tr>
-            <td><strong>EV Fleet — Mumbai</strong></td>
-            <td><span class="badge badge-blue">Clean Transport</span></td>
-            <td>28</td>
-            <td>5,200</td>
-            <td><span class="badge badge-green">Active</span></td>
-            <td><span class="badge badge-green">Verified</span></td>
-          </tr>
-          <tr>
-            <td><strong>Drip Irrigation — Punjab</strong></td>
-            <td><span class="badge badge-green">Sustainable Agri</span></td>
-            <td>22</td>
-            <td>3,100</td>
-            <td><span class="badge badge-amber">Partial</span></td>
-            <td><span class="badge badge-amber">Pending</span></td>
-          </tr>
-          <tr>
-            <td><strong>Wind Energy — Gujarat</strong></td>
-            <td><span class="badge badge-green">Renewable Energy</span></td>
-            <td>18</td>
-            <td>19,800</td>
-            <td><span class="badge badge-green">Active</span></td>
-            <td><span class="badge badge-green">Verified</span></td>
-          </tr>
-          <tr>
-            <td><strong>Waste-to-Energy — Pune</strong></td>
-            <td><span class="badge badge-gray">Circular Economy</span></td>
-            <td>3</td>
-            <td>1,200</td>
-            <td><span class="badge badge-red">Review</span></td>
-            <td><span class="badge badge-red">Flagged</span></td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="card-title">🌡️ Climate Scenario Analysis — Pillar 2 Requirement</div>
+      <div class="card-sub">RBI mandates scenario analysis against prescribed warming pathways. Select a scenario to see portfolio impact.</div>
 
-      <div class="divider"></div>
-      <div class="flex-between">
-        <div class="text-sm">Total CO₂ savings tracked: <strong>79,700 tCO₂e/year</strong></div>
-        <button class="btn btn-gold" onclick="alert('Generating verification-ready impact report...\n\nIn the live platform this downloads a PDF aligned to RBI Green Deposits Framework Oct 2025 guidelines.')">📥 Export Verification Report</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1.5rem">
+        <div class="scenario-card active-scenario" id="sc-15" onclick="selectScenario('1.5')">
+          <div class="scenario-header"><span class="scenario-title">Net Zero 2050</span><span class="temp-badge temp-15">1.5°C</span></div>
+          <p style="font-size:.8rem;color:var(--muted)">Aggressive carbon pricing, rapid transition to renewables, early adoption of clean tech. Aligned to Paris Agreement.</p>
+        </div>
+        <div class="scenario-card" id="sc-2" onclick="selectScenario('2')">
+          <div class="scenario-header"><span class="scenario-title">Delayed Transition</span><span class="temp-badge temp-2">2°C</span></div>
+          <p style="font-size:.8rem;color:var(--muted)">Moderate policy action, gradual transition. Carbon pricing introduced but slower pace of change.</p>
+        </div>
+        <div class="scenario-card" id="sc-4" onclick="selectScenario('4')">
+          <div class="scenario-header"><span class="scenario-title">Business as Usual</span><span class="temp-badge temp-4">4°C</span></div>
+          <p style="font-size:.8rem;color:var(--muted)">No significant climate action. Severe physical risks — floods, droughts, sea level rise. High stranded asset risk.</p>
+        </div>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="card-title">⚠️ Greenwashing Risk Monitor</div>
-      <div class="card-sub">Automated flags per RBI anti-greenwashing provisions (Oct 2025 draft)</div>
-      <div class="alert alert-red" style="margin-bottom:0.5rem">
-        🚩 <div><strong>Waste-to-Energy Project (Pune):</strong> Fund end-use documentation incomplete. Impact claims not independently verified. <strong>Risk: Regulatory non-compliance.</strong> Action required before submission.</div>
-      </div>
-      <div class="alert alert-amber" style="margin-bottom:0.5rem">
-        ⚠️ <div><strong>Green Housing (Chennai):</strong> Third-party verification overdue by 45 days. Schedule verification before annual report submission.</div>
-      </div>
-      <div class="alert alert-green" style="margin-bottom:0">
-        ✅ <div><strong>4 of 6 projects</strong> are fully compliant and verification-ready. No greenwashing risk detected.</div>
+      <div id="scenario-results">
+        <div class="alert alert-green">🌿 <div><strong>Scenario: Net Zero 2050 (1.5°C)</strong> — Your portfolio is relatively well-positioned. Renewable energy and green lending exposure provides a hedge against transition risk.</div></div>
+        <div class="impact-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1rem">
+          <div class="impact-item"><div class="impact-val green" id="sc-transition-risk">Medium</div><div class="impact-lbl">Transition Risk</div></div>
+          <div class="impact-item"><div class="impact-val green" id="sc-physical-risk">Low</div><div class="impact-lbl">Physical Risk</div></div>
+          <div class="impact-item"><div class="impact-val" id="sc-portfolio-impact" style="color:var(--amber)">-8%</div><div class="impact-lbl">Portfolio Value Impact</div></div>
+          <div class="impact-item"><div class="impact-val" id="sc-stranded" style="color:var(--green)">₹420Cr</div><div class="impact-lbl">At-Risk Assets</div></div>
+        </div>
+        <div class="chart-box" style="margin-bottom:1rem">
+          <div class="card-title" style="margin-bottom:.75rem">📊 Sector Risk Under Selected Scenario</div>
+          <canvas id="scenarioChart" style="max-height:240px"></canvas>
+        </div>
+        <div class="card" style="background:var(--cream)">
+          <div class="card-title">💡 GeneCapsule Recommendations</div>
+          <div class="card-sub" id="scenario-reco">Based on 1.5°C scenario analysis</div>
+          <div id="scenario-reco-list"></div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ══ TAB 4: REPORT ══ -->
-  <div id="tab-report" class="tab-panel fade-in">
+  <!-- ══ TAB 4: GREEN DEPOSITS ══ -->
+  <div id="tab-green-deposits" class="tab-panel fade-in">
+    <div class="alert alert-green">✅ <div><strong>Green Deposits Framework Active</strong> — Annual third-party verification report due before 31 March 2026. 3 projects require updated impact data.</div></div>
+    <div class="summary-row">
+      <div class="summary-box"><div class="summary-num gold">₹240Cr</div><div class="summary-lbl">Total Green Deposits Raised</div></div>
+      <div class="summary-box"><div class="summary-num green">₹218Cr</div><div class="summary-lbl">Allocated to Projects</div></div>
+      <div class="summary-box"><div class="summary-num amber">₹22Cr</div><div class="summary-lbl">Unallocated Balance</div></div>
+      <div class="summary-box"><div class="summary-num green">6</div><div class="summary-lbl">Active Green Projects</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🌿 Green Project Allocation Tracker</div>
+      <div class="card-sub">Aligned to RBI eligible categories — Oct 2025 guidelines</div>
+      <table class="status-table">
+        <thead><tr><th>Project</th><th>Category</th><th>Allocated (₹Cr)</th><th>CO₂ Saved (tCO₂e)</th><th>Status</th><th>Verification</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Solar Farm — Rajasthan</strong></td><td><span class="badge badge-green">Renewable Energy</span></td><td>85</td><td>42,000</td><td><span class="badge badge-green">Active</span></td><td><span class="badge badge-green">Verified</span></td></tr>
+          <tr><td><strong>Green Housing — Chennai</strong></td><td><span class="badge badge-blue">Green Buildings</span></td><td>62</td><td>8,400</td><td><span class="badge badge-green">Active</span></td><td><span class="badge badge-amber">Pending</span></td></tr>
+          <tr><td><strong>EV Fleet — Mumbai</strong></td><td><span class="badge badge-blue">Clean Transport</span></td><td>28</td><td>5,200</td><td><span class="badge badge-green">Active</span></td><td><span class="badge badge-green">Verified</span></td></tr>
+          <tr><td><strong>Drip Irrigation — Punjab</strong></td><td><span class="badge badge-green">Sustainable Agri</span></td><td>22</td><td>3,100</td><td><span class="badge badge-amber">Partial</span></td><td><span class="badge badge-amber">Pending</span></td></tr>
+          <tr><td><strong>Wind Energy — Gujarat</strong></td><td><span class="badge badge-green">Renewable Energy</span></td><td>18</td><td>19,800</td><td><span class="badge badge-green">Active</span></td><td><span class="badge badge-green">Verified</span></td></tr>
+          <tr><td><strong>Waste-to-Energy — Pune</strong></td><td><span class="badge badge-gray">Circular Economy</span></td><td>3</td><td>1,200</td><td><span class="badge badge-red">Review</span></td><td><span class="badge badge-red">Flagged</span></td></tr>
+        </tbody>
+      </table>
+      <div class="divider"></div>
+      <div class="flex-between">
+        <div class="text-sm">Total CO₂ savings tracked: <strong>79,700 tCO₂e/year</strong></div>
+        <button class="btn btn-gold" onclick="downloadPDF()">📥 Export Verification Report (PDF)</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚠️ Greenwashing Risk Monitor</div>
+      <div class="card-sub">Automated flags per RBI anti-greenwashing provisions (Oct 2025 draft)</div>
+      <div class="alert alert-red" style="margin-bottom:.5rem">🚩 <div><strong>Waste-to-Energy Project (Pune):</strong> Fund end-use documentation incomplete. Impact claims not independently verified. <strong>Risk: Regulatory non-compliance.</strong> Action required.</div></div>
+      <div class="alert alert-amber" style="margin-bottom:.5rem">⚠️ <div><strong>Green Housing (Chennai):</strong> Third-party verification overdue by 45 days. Schedule verification before annual report submission.</div></div>
+      <div class="alert alert-green" style="margin-bottom:0">✅ <div><strong>4 of 6 projects</strong> are fully compliant and verification-ready. No greenwashing risk detected.</div></div>
+    </div>
+  </div>
 
+  <!-- ══ TAB 5: REPORT ══ -->
+  <div id="tab-report" class="tab-panel fade-in">
     <div class="card">
       <div class="flex-between" style="margin-bottom:1rem">
         <div>
-          <div class="card-title">📄 RBI Climate Risk Disclosure Report — FY2025-26</div>
-          <div class="card-sub">Demo Bank Ltd. | Auto-generated | Aligned to RBI Climate Finance Directions 2025 + TCFD</div>
+          <div class="card-title">📄 RBI Climate Risk Disclosure Report — <span id="rpt-period">FY2025-26</span></div>
+          <div class="card-sub"><span id="rpt-bank">Demo Bank Ltd.</span> | Auto-generated | Aligned to RBI Climate Finance Directions 2025 + TCFD</div>
         </div>
-        <div style="display:flex;gap:0.5rem">
+        <div style="display:flex;gap:.5rem">
           <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Print</button>
-          <button class="btn btn-gold btn-sm" onclick="alert('In the live platform, this downloads a board-ready PDF formatted for RBI submission.\n\nGeneCapsule — ESG Technology Arm of Anasup Consulting')">📥 Download PDF</button>
+          <button class="btn btn-gold btn-sm" onclick="downloadPDF()">📥 Download PDF</button>
         </div>
       </div>
-
-      <div class="alert alert-green">
-        ✅ <div>This report covers all 4 mandatory disclosure pillars. <strong>Compliance score: 68%.</strong> 2 pillars require completion before final submission.</div>
-      </div>
-
-      <!-- Pillar 1 -->
+      <div class="alert alert-green">✅ <div>This report covers all 4 mandatory disclosure pillars. <strong>Compliance score: <span id="rpt-score">68%</span></strong>. 2 pillars require completion before final submission.</div></div>
       <div class="report-section">
-        <h3>PILLAR 1 — GOVERNANCE <span class="badge badge-green" style="margin-left:8px">78% Complete</span></h3>
+        <h3>PILLAR 1 — GOVERNANCE <span class="badge badge-green" style="margin-left:8px" id="rpt-p1">78% Complete</span></h3>
         <p><strong>Board Oversight:</strong> The Board of Directors has established a Climate Risk Sub-Committee that meets quarterly. Climate risk considerations are embedded in the Board's annual strategy review process. Board members have received climate risk training as of FY2024-25.</p>
-        <p style="margin-top:0.5rem"><strong>Management Role:</strong> The Chief Risk Officer (CRO) holds primary accountability for climate risk oversight. A dedicated Sustainability team reports to the CRO. ⚠️ <em>Management incentive structures linked to climate targets are not yet formalised — action required.</em></p>
+        <p style="margin-top:.5rem"><strong>Management Role:</strong> The Chief Risk Officer (CRO) holds primary accountability for climate risk oversight. A dedicated Sustainability team reports to the CRO. ⚠️ <em>Management incentive structures linked to climate targets are not yet formalised — action required.</em></p>
       </div>
-
-      <!-- Pillar 2 -->
       <div class="report-section amber">
-        <h3>PILLAR 2 — STRATEGY <span class="badge badge-amber" style="margin-left:8px">54% Complete — Action Required</span></h3>
-        <p><strong>Climate Risks & Opportunities Identified:</strong> Physical risks (flood, drought) affect approximately 13% of the loan portfolio concentrated in agriculture and coastal real estate. Transition risks (carbon pricing, policy changes) affect approximately 28% of the portfolio across manufacturing, energy, and infrastructure sectors.</p>
-        <p style="margin-top:0.5rem"><strong>⚠️ Scenario Analysis:</strong> Formal climate scenario analysis against RBI-prescribed scenarios has not yet been completed. GeneCapsule platform flag: <em>This is mandatory for FY2025-26 submission. Estimated effort: 2–3 weeks with our scenario modelling tool.</em></p>
-        <p style="margin-top:0.5rem"><strong>Strategy Resilience:</strong> The bank has initiated a green lending target of 8% of incremental disbursements by FY2027. Green deposits programme is active with ₹240 Crore raised.</p>
+        <h3>PILLAR 2 — STRATEGY <span class="badge badge-amber" style="margin-left:8px" id="rpt-p2">54% Complete — Action Required</span></h3>
+        <p><strong>Climate Risks & Opportunities:</strong> Physical risks (flood, drought) affect approximately 13% of the loan portfolio in agriculture and coastal real estate. Transition risks affect approximately 28% across manufacturing, energy, and infrastructure.</p>
+        <p style="margin-top:.5rem"><strong>⚠️ Scenario Analysis:</strong> Formal climate scenario analysis against RBI-prescribed scenarios has not yet been completed. <em>GeneCapsule platform flag: Mandatory for FY2025-26 submission. Use the Scenario Analysis tab to complete this.</em></p>
+        <p style="margin-top:.5rem"><strong>Strategy Resilience:</strong> Green lending target of 8% of incremental disbursements by FY2027. Green deposits programme active with ₹240 Crore raised.</p>
       </div>
-
-      <!-- Pillar 3 -->
       <div class="report-section">
-        <h3>PILLAR 3 — RISK MANAGEMENT <span class="badge badge-green" style="margin-left:8px">82% Complete</span></h3>
-        <p><strong>Risk Identification:</strong> Climate risk has been formally integrated into the enterprise risk management framework. Physical and transition risks are assessed at onboarding for exposures above ₹5 Crore. The bank's credit risk rating model incorporates a 5-point ESG adjustment factor.</p>
-        <p style="margin-top:0.5rem"><strong>Monitoring & Review:</strong> Quarterly climate risk dashboard reviewed by the Risk Committee. Portfolio heatmap updated semi-annually. Climate risk is reported to the Board annually.</p>
+        <h3>PILLAR 3 — RISK MANAGEMENT <span class="badge badge-green" style="margin-left:8px" id="rpt-p3">82% Complete</span></h3>
+        <p><strong>Risk Identification:</strong> Climate risk formally integrated into enterprise risk management framework. Physical and transition risks assessed at onboarding for exposures above ₹5 Crore. Credit risk rating model incorporates a 5-point ESG adjustment factor.</p>
+        <p style="margin-top:.5rem"><strong>Monitoring & Review:</strong> Quarterly climate risk dashboard reviewed by Risk Committee. Portfolio heatmap updated semi-annually. Climate risk reported to Board annually.</p>
       </div>
-
-      <!-- Pillar 4 -->
       <div class="report-section blue">
-        <h3>PILLAR 4 — METRICS & TARGETS <span class="badge badge-amber" style="margin-left:8px">61% Complete</span></h3>
-        <p><strong>Emissions:</strong> Scope 1 (direct): 1,240 tCO₂e | Scope 2 (purchased energy): 3,860 tCO₂e | Scope 3 Financed: 284,000 tCO₂e (estimated). Emissions intensity per ₹100 Cr of assets: 1.56 tCO₂e.</p>
-        <p style="margin-top:0.5rem"><strong>Climate-aligned Assets:</strong> Green loan portfolio: ₹680 Crore (3.7% of total assets). Green deposits deployed: ₹218 Crore across 6 projects. Estimated annual CO₂ savings from financed projects: 79,700 tCO₂e.</p>
-        <p style="margin-top:0.5rem"><strong>⚠️ Targets:</strong> Formal net zero commitment and interim science-based targets not yet adopted. <em>GeneCapsule recommendation: Adopt SBTi-aligned interim targets for FY2030 to strengthen report completeness.</em></p>
+        <h3>PILLAR 4 — METRICS & TARGETS <span class="badge badge-amber" style="margin-left:8px" id="rpt-p4">61% Complete</span></h3>
+        <p><strong>Emissions:</strong> Scope 1: <span id="rpt-s1">1,240</span> tCO₂e | Scope 2: <span id="rpt-s2">3,860</span> tCO₂e | Scope 3 Financed: <span id="rpt-s3">284,000</span> tCO₂e. Intensity per ₹100 Cr assets: <span id="rpt-intensity">1.56</span> tCO₂e.</p>
+        <p style="margin-top:.5rem"><strong>Climate-aligned Assets:</strong> Green loan portfolio: ₹680 Crore (3.7% of total assets). Green deposits deployed: ₹218 Crore across 6 projects. Annual CO₂ savings: 79,700 tCO₂e.</p>
+        <p style="margin-top:.5rem"><strong>⚠️ Targets:</strong> Formal net zero commitment and interim science-based targets not yet adopted. <em>GeneCapsule recommendation: Adopt SBTi-aligned interim targets for FY2030.</em></p>
       </div>
-
       <div class="divider"></div>
       <div class="flex-between">
         <div class="text-sm">Generated by GeneCapsule Climate Compliance Suite | <span style="color:var(--mid)">ESG Technology Arm of Anasup Consulting</span></div>
@@ -866,44 +455,329 @@
     </div>
   </div>
 
-</div><!-- /app -->
+  <!-- ══ TAB 6: PILOT REQUEST ══ -->
+  <div id="tab-pilot" class="tab-panel fade-in">
+    <div class="pilot-form">
+      <h2>🤝 Request a 90-Day Pilot</h2>
+      <p>We are offering a structured no-cost pilot for banks and NBFCs to validate the RBI Climate Disclosure module in a live environment. Complete this form and our team will contact you within 48 hours.</p>
+      <div class="form-grid" style="margin-bottom:1rem">
+        <div class="field"><label>Your Name</label><input type="text" id="pf-name" placeholder="Full name"/></div>
+        <div class="field"><label>Designation</label><input type="text" id="pf-role" placeholder="e.g. Chief Risk Officer"/></div>
+        <div class="field"><label>Institution Name</label><input type="text" id="pf-bank" placeholder="Bank / NBFC name"/></div>
+        <div class="field"><label>Institution Type</label><select id="pf-type"><option>Scheduled Commercial Bank</option><option>Private Sector Bank</option><option>Co-operative Bank</option><option>NBFC</option><option>Small Finance Bank</option></select></div>
+        <div class="field"><label>Work Email</label><input type="email" id="pf-email" placeholder="your@bank.com"/></div>
+        <div class="field"><label>Mobile</label><input type="tel" id="pf-mobile" placeholder="+91 XXXXX XXXXX"/></div>
+      </div>
+      <div class="field" style="margin-bottom:1rem"><label>What is your biggest RBI compliance challenge?</label><textarea id="pf-challenge" placeholder="e.g. We need help mapping our portfolio to the 4 disclosure pillars before the FY2025-26 deadline..."></textarea></div>
+      <div id="pilot-success" style="display:none" class="success-banner"><span class="icon">✅</span><div><strong>Request Submitted!</strong><p>Thank you. Anand Vemula from GeneCapsule will contact you within 48 hours at the email provided.</p></div></div>
+      <button class="btn btn-gold" onclick="submitPilot()" style="font-size:1rem;padding:.8rem 2rem">Submit Pilot Request →</button>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem">
+      <div class="card-title">What's included in the 90-day pilot</div>
+      <div class="card-sub">No cost. No obligation. Full hands-on support from Anasup Consulting's ESG team.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div>
+          <div style="font-weight:600;font-size:.85rem;color:var(--mid);margin-bottom:.5rem">Month 1 — Setup & Onboarding</div>
+          <div class="timeline">
+            <div class="tl-item"><div class="tl-dot done"></div><div class="tl-title" style="font-size:.82rem">Portfolio data ingestion & mapping</div></div>
+            <div class="tl-item"><div class="tl-dot done"></div><div class="tl-title" style="font-size:.82rem">RBI 4-pillar baseline assessment</div></div>
+            <div class="tl-item"><div class="tl-dot done"></div><div class="tl-title" style="font-size:.82rem">Climate scenario analysis (1.5°C, 2°C, 4°C)</div></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:.85rem;color:var(--mid);margin-bottom:.5rem">Months 2–3 — Disclosure & Report</div>
+          <div class="timeline">
+            <div class="tl-item"><div class="tl-dot done"></div><div class="tl-title" style="font-size:.82rem">Draft RBI disclosure report generation</div></div>
+            <div class="tl-item"><div class="tl-dot done"></div><div class="tl-title" style="font-size:.82rem">Green deposit tracker activation</div></div>
+            <div class="tl-item"><div class="tl-dot done"></div><div class="tl-title" style="font-size:.82rem">Board-ready PDF for submission</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <footer>
   <strong><span>GeneCapsule</span></strong> — Climate Compliance Suite &nbsp;|&nbsp; ESG Technology Arm of Anasup Consulting (est. 2007) &nbsp;|&nbsp; Chennai, India &nbsp;|&nbsp;
-  Demo for <span>RBIH Bank-Fintech Showcase 2026</span> &nbsp;|&nbsp; <a href="https://www.genecapsule.com" style="color:var(--gold)">genecapsule.com</a>
+  Demo for <span>RBIH Bank-Fintech Showcase 2026</span> &nbsp;|&nbsp; <a href="https://www.genecapsule.com">genecapsule.com</a>
 </footer>
 
 <script>
+// ── GLOBALS ──
+let pillarChart, sectorChart, emissionsChart, gaugeChart, scenarioChart;
+let currentScenario = '1.5';
+
+// ── TAB NAVIGATION ──
 function showTab(id) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
-
   const panel = document.getElementById('tab-' + id);
-  if (panel) {
-    panel.classList.add('active');
-    panel.classList.remove('fade-in');
-    void panel.offsetWidth;
-    panel.classList.add('fade-in');
-  }
+  if (panel) { panel.classList.add('active'); panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in'); }
+  document.querySelectorAll('.tab-btn').forEach(b => { if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'"+id+"'")) b.classList.add('active'); });
+  document.querySelectorAll('.nav-links a').forEach(a => { if (a.getAttribute('onclick') && a.getAttribute('onclick').includes("'"+id+"'")) a.classList.add('active'); });
+  if (id === 'dashboard') { setTimeout(() => { destroyCharts(); initCharts(); }, 100); }
+  if (id === 'scenario') { setTimeout(() => initScenarioChart(), 100); }
+}
 
-  // match tab button
-  document.querySelectorAll('.tab-btn').forEach(b => {
-    if (b.getAttribute('onclick') && b.getAttribute('onclick').includes(id)) b.classList.add('active');
+// ── CHART INIT ──
+function destroyCharts() {
+  [pillarChart, sectorChart, emissionsChart, gaugeChart].forEach(c => { if(c) c.destroy(); });
+}
+
+function initCharts() {
+  const p1 = parseInt(document.getElementById('p1-score').textContent);
+  const p2 = parseInt(document.getElementById('p2-score').textContent);
+  const p3 = parseInt(document.getElementById('p3-score').textContent);
+  const p4 = parseInt(document.getElementById('p4-score').textContent);
+
+  // Pillar bar chart
+  const ctx1 = document.getElementById('pillarChart').getContext('2d');
+  pillarChart = new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: ['Governance','Strategy','Risk Mgmt','Metrics & Targets'],
+      datasets: [{
+        label: 'Compliance %',
+        data: [p1,p2,p3,p4],
+        backgroundColor: [p1>=75?'#27AE60':p1>=50?'#E67E22':'#C0392B', p2>=75?'#27AE60':p2>=50?'#E67E22':'#C0392B', p3>=75?'#27AE60':p3>=50?'#E67E22':'#C0392B', p4>=75?'#27AE60':p4>=50?'#E67E22':'#C0392B'],
+        borderRadius: 6, borderSkipped: false
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100, ticks: { callback: v => v+'%' } } } }
   });
 
-  // match nav link
-  document.querySelectorAll('.nav-links a').forEach(a => {
-    if (a.getAttribute('onclick') && a.getAttribute('onclick').includes(id)) a.classList.add('active');
+  // Sector doughnut
+  const inputs = document.querySelectorAll('#sectorTableBody input');
+  const vals = Array.from(inputs).map(i => parseFloat(i.value)||0);
+  const labels = ['Agriculture','Real Estate','Manufacturing','Infrastructure','Energy (Fossil)','Renewable'];
+  const ctx2 = document.getElementById('sectorChart').getContext('2d');
+  sectorChart = new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{ data: vals, backgroundColor: ['#E67E22','#2980B9','#8E44AD','#16A085','#C0392B','#27AE60'], borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'right', labels: { font: { size: 11 } } } } }
+  });
+
+  // Emissions bar
+  const s1 = parseFloat(document.getElementById('scope1').value)||0;
+  const s2 = parseFloat(document.getElementById('scope2').value)||0;
+  const s3 = parseFloat(document.getElementById('scope3').value)||0;
+  const ctx3 = document.getElementById('emissionsChart').getContext('2d');
+  emissionsChart = new Chart(ctx3, {
+    type: 'bar',
+    data: {
+      labels: ['Scope 1\n(Direct)','Scope 2\n(Purchased Energy)','Scope 3\n(Financed)'],
+      datasets: [{ label: 'tCO₂e', data: [s1, s2, s3], backgroundColor: ['#27AE60','#2980B9','#E67E22'], borderRadius: 6, borderSkipped: false }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => v >= 1000 ? (v/1000)+'k' : v } } } }
+  });
+
+  // Gauge (doughnut half)
+  const overall = Math.round((p1+p2+p3+p4)/4);
+  const ctx4 = document.getElementById('gaugeChart').getContext('2d');
+  gaugeChart = new Chart(ctx4, {
+    type: 'doughnut',
+    data: {
+      datasets: [{
+        data: [overall, 100-overall],
+        backgroundColor: [overall>=75?'#27AE60':overall>=50?'#E67E22':'#C0392B','#E8F5E9'],
+        borderWidth: 0, circumference: 180, rotation: -90
+      }]
+    },
+    options: { responsive: true, cutout: '70%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+  });
+  document.getElementById('gaugeLabel').textContent = overall + '%';
+  document.getElementById('dash-score').textContent = overall + '%';
+}
+
+// ── RECALC SCORES ──
+function recalcScores() {
+  const board = document.getElementById('boardCommittee').value;
+  const strat = document.getElementById('boardStrategy').value;
+  const scen = document.getElementById('scenarioStatus').value;
+  const nz = document.getElementById('netZero').value;
+  const scoreMap = { yes: 100, partial: 60, no: 20 };
+  const p1 = Math.round((scoreMap[board] * 0.5) + (scoreMap[strat] * 0.3) + 55 * 0.2);
+  const p2Raw = Math.round((scoreMap[strat] * 0.3) + (scoreMap[scen] * 0.5) + 30 * 0.2);
+  const p2 = Math.min(p2Raw, 95);
+  const p3 = 82;
+  const p4 = Math.round((scoreMap[nz] * 0.4) + (scoreMap[scen] * 0.3) + 70 * 0.3);
+  const overall = Math.round((p1 + p2 + p3 + p4) / 4);
+  const getBadge = s => s >= 75 ? 'score-high' : s >= 50 ? 'score-med' : 'score-low';
+  ['p1','p2','p3','p4'].forEach((id, i) => {
+    const v = [p1,p2,p3,p4][i];
+    const el = document.getElementById(id+'-score');
+    el.textContent = v + '%';
+    el.className = 'score-badge ' + getBadge(v);
+  });
+  document.getElementById('dash-score').textContent = overall + '%';
+  document.getElementById('rpt-score').textContent = overall + '%';
+  document.getElementById('rpt-p1').textContent = p1 + '% Complete';
+  document.getElementById('rpt-p2').textContent = p2 + '% Complete' + (p2 < 75 ? ' — Action Required' : '');
+  document.getElementById('rpt-p3').textContent = p3 + '% Complete';
+  document.getElementById('rpt-p4').textContent = p4 + '% Complete' + (p4 < 75 ? '' : '');
+  document.getElementById('score-feedback').textContent = '✓ Overall compliance score updated to ' + overall + '%';
+  destroyCharts(); initCharts();
+}
+
+// ── UPDATE CHARTS FROM DATA ENTRY ──
+function updateCharts() {
+  const s1 = parseFloat(document.getElementById('scope1').value)||0;
+  const s2 = parseFloat(document.getElementById('scope2').value)||0;
+  const s3 = parseFloat(document.getElementById('scope3').value)||0;
+  const ta = parseFloat(document.getElementById('totalAssets').value)||1;
+  const intensity = ((s1+s2)/ta*100).toFixed(2);
+  document.getElementById('rpt-s1').textContent = s1.toLocaleString();
+  document.getElementById('rpt-s2').textContent = s2.toLocaleString();
+  document.getElementById('rpt-s3').textContent = s3.toLocaleString();
+  document.getElementById('rpt-intensity').textContent = intensity;
+  destroyCharts(); initCharts();
+}
+
+function updateReport() {
+  const name = document.getElementById('bankName').value;
+  document.getElementById('rpt-bank').textContent = name || 'Demo Bank Ltd.';
+}
+
+// ── SCENARIO ANALYSIS ──
+const scenarios = {
+  '1.5': { alert:'alert-green', icon:'🌿', title:'Scenario: Net Zero 2050 (1.5°C)', msg:'Your portfolio is relatively well-positioned. Renewable energy and green lending provide a hedge against transition risk.', transition:'Medium', physical:'Low', impact:'-8%', stranded:'₹420Cr', impactColor:['var(--amber)','var(--green)','var(--amber)','var(--green)'], data:[35,45,85,60,90,10], recos:['Increase renewable energy lending target from 4% to 10% by FY2028','Divest gradually from fossil fuel exposures (₹1,200Cr) over 5 years','Issue a green bond to refinance the solar and wind project portfolio','Adopt SBTi 1.5°C aligned net zero target — strengthens Pillar 4 score'] },
+  '2': { alert:'alert-amber', icon:'⚠️', title:'Scenario: Delayed Transition (2°C)', msg:'Moderate risk exposure. Manufacturing and fossil fuel sectors face transition risk. Gradual action needed now to avoid higher costs later.', transition:'High', physical:'Medium', impact:'-18%', stranded:'₹1,840Cr', impactColor:['var(--red)','var(--amber)','var(--red)','var(--amber)'], data:[55,65,75,70,85,15], recos:['Conduct sector-level transition risk assessment for manufacturing (₹4,100Cr exposure)','Set interim 2030 emission reduction targets aligned to 2°C pathway','Introduce climate risk covenants for new fossil fuel lending','Expand green deposit programme to fund renewable energy projects'] },
+  '4': { alert:'alert-red', icon:'🚨', title:'Scenario: Business as Usual (4°C)', msg:'CRITICAL: Severe physical risks. Agriculture and real estate portfolios face significant losses from floods, droughts, and coastal inundation. Immediate action required.', transition:'Low', physical:'Severe', impact:'-42%', stranded:'₹6,200Cr', impactColor:['var(--green)','var(--red)','var(--green)','var(--red)'], data:[85,90,45,80,60,30], recos:['URGENT: Conduct physical risk mapping for all agriculture (₹2,400Cr) and coastal real estate (₹1,800Cr) exposures','Introduce climate stress testing in credit underwriting immediately','Reduce agriculture portfolio concentration from 13% to under 8%','Engage RBI supervisors — demonstrate proactive risk management to avoid enhanced scrutiny'] }
+};
+
+function selectScenario(s) {
+  currentScenario = s;
+  ['1.5','2','4'].forEach(k => { document.getElementById('sc-'+k.replace('.',''))?.classList.remove('active-scenario'); });
+  const id = 'sc-' + s.replace('.','');
+  document.getElementById(id)?.classList.add('active-scenario');
+  const sc = scenarios[s];
+  const resDiv = document.getElementById('scenario-results');
+  resDiv.querySelector('.alert').className = 'alert ' + sc.alert;
+  resDiv.querySelector('.alert div').innerHTML = '<strong>' + sc.title + '</strong> — ' + sc.msg;
+  document.getElementById('sc-transition-risk').textContent = sc.transition;
+  document.getElementById('sc-physical-risk').textContent = sc.physical;
+  document.getElementById('sc-portfolio-impact').textContent = sc.impact;
+  document.getElementById('sc-stranded').textContent = sc.stranded;
+  document.getElementById('sc-portfolio-impact').style.color = s==='1.5'?'var(--amber)':s==='2'?'var(--red)':'var(--red)';
+  document.getElementById('sc-stranded').style.color = s==='1.5'?'var(--green)':s==='2'?'var(--amber)':'var(--red)';
+  document.getElementById('scenario-reco').textContent = 'Based on '+sc.title.split('(')[0].trim()+' scenario';
+  document.getElementById('scenario-reco-list').innerHTML = sc.recos.map(r => '<div style="display:flex;gap:.5rem;margin-bottom:.5rem;font-size:.82rem"><span style="color:var(--mid);font-weight:700">→</span><span>'+r+'</span></div>').join('');
+  initScenarioChart();
+}
+
+function initScenarioChart() {
+  if (scenarioChart) scenarioChart.destroy();
+  const sc = scenarios[currentScenario];
+  const ctx = document.getElementById('scenarioChart');
+  if (!ctx) return;
+  scenarioChart = new Chart(ctx.getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['Agriculture','Real Estate','Manufacturing','Infrastructure','Energy (Fossil)','Renewable'],
+      datasets: [{
+        label: 'Risk Score (0-100)',
+        data: sc.data,
+        backgroundColor: sc.data.map(v => v>=75?'#C0392B':v>=50?'#E67E22':'#27AE60'),
+        borderRadius: 6, borderSkipped: false
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100, title: { display: true, text: 'Climate Risk Score' } } } }
   });
 }
 
-// Animate progress bars on load
+// ── PDF DOWNLOAD ──
+function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const bankName = document.getElementById('bankName')?.value || 'Demo Bank Ltd.';
+  const p1 = document.getElementById('p1-score')?.textContent || '78%';
+  const p2 = document.getElementById('p2-score')?.textContent || '54%';
+  const p3 = document.getElementById('p3-score')?.textContent || '82%';
+  const p4 = document.getElementById('p4-score')?.textContent || '61%';
+  const overall = document.getElementById('dash-score')?.textContent || '68%';
+  const s1 = document.getElementById('scope1')?.value || '1240';
+  const s2 = document.getElementById('scope2')?.value || '3860';
+  const s3 = document.getElementById('scope3')?.value || '284000';
+
+  // Header
+  doc.setFillColor(26, 58, 42);
+  doc.rect(0, 0, 210, 35, 'F');
+  doc.setTextColor(200, 169, 106);
+  doc.setFontSize(18); doc.setFont('helvetica','bold');
+  doc.text('RBI Climate Risk Disclosure Report', 105, 15, { align: 'center' });
+  doc.setFontSize(11); doc.setFont('helvetica','normal');
+  doc.text(bankName + ' | FY2025-26 | Generated by GeneCapsule', 105, 25, { align: 'center' });
+
+  // Overall score
+  doc.setTextColor(26, 58, 42);
+  doc.setFontSize(13); doc.setFont('helvetica','bold');
+  doc.text('Overall Compliance Score: ' + overall, 15, 48);
+  doc.setFontSize(10); doc.setFont('helvetica','normal');
+  doc.setTextColor(90, 107, 91);
+  doc.text('Aligned to RBI Climate Finance Directions 2025 | TCFD | ISSB S2', 15, 55);
+
+  // Pillar scores table
+  doc.setFillColor(44, 95, 45); doc.rect(15, 62, 180, 8, 'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(9); doc.setFont('helvetica','bold');
+  ['Pillar','Description','Score'].forEach((h,i) => doc.text(h, [18,45,160][i], 68));
+  const pillars = [['Pillar 1','Governance',p1],['Pillar 2','Strategy',p2],['Pillar 3','Risk Management',p3],['Pillar 4','Metrics & Targets',p4]];
+  pillars.forEach(([p,d,s],i) => {
+    doc.setFillColor(i%2===0?247:255, i%2===0?250:255, i%2===0?247:255);
+    doc.rect(15, 70+i*8, 180, 8, 'F');
+    doc.setTextColor(28,43,29); doc.setFont('helvetica','normal');
+    doc.text(p, 18, 76+i*8); doc.text(d, 45, 76+i*8); doc.text(s, 160, 76+i*8);
+  });
+
+  // Pillar details
+  let y = 110;
+  const sections = [
+    { title: 'PILLAR 1 — GOVERNANCE', score: p1, content: 'Board of Directors has established a Climate Risk Sub-Committee meeting quarterly. Climate risk embedded in annual strategy review. Board climate training completed FY2024-25. Chief Risk Officer holds primary accountability. Action required: management incentive structures not yet formalised.' },
+    { title: 'PILLAR 2 — STRATEGY', score: p2, content: 'Physical risks identified affecting 13% of loan portfolio (agriculture, coastal real estate). Transition risks affect 28% (manufacturing, energy, infrastructure). ALERT: Formal scenario analysis not yet completed — mandatory for FY2025-26. Green lending target: 8% of incremental disbursements by FY2027.' },
+    { title: 'PILLAR 3 — RISK MANAGEMENT', score: p3, content: 'Climate risk formally integrated into enterprise risk management framework. Physical and transition risks assessed at onboarding for exposures above Rs 5 Crore. Credit rating model incorporates 5-point ESG adjustment. Quarterly Risk Committee review. Board annual reporting in place.' },
+    { title: 'PILLAR 4 — METRICS & TARGETS', score: p4, content: 'Scope 1: '+s1+' tCO2e | Scope 2: '+s2+' tCO2e | Scope 3 Financed: '+s3+' tCO2e. Green loan portfolio Rs 680 Crore (3.7% of total assets). Green deposits deployed: Rs 218 Crore across 6 projects. Annual CO2 savings: 79,700 tCO2e. Action required: Net zero target not yet adopted.' }
+  ];
+
+  sections.forEach(sec => {
+    if (y > 240) { doc.addPage(); y = 20; }
+    doc.setFillColor(26,58,42); doc.rect(15, y, 4, 20, 'F');
+    doc.setTextColor(26,58,42); doc.setFontSize(10); doc.setFont('helvetica','bold');
+    doc.text(sec.title + ' — ' + sec.score, 22, y+7);
+    doc.setTextColor(90,107,91); doc.setFontSize(9); doc.setFont('helvetica','normal');
+    const lines = doc.splitTextToSize(sec.content, 165);
+    doc.text(lines, 22, y+13);
+    y += 10 + lines.length * 5 + 5;
+  });
+
+  // Footer
+  doc.setFillColor(26,58,42); doc.rect(0, 280, 210, 17, 'F');
+  doc.setTextColor(200,169,106); doc.setFontSize(8);
+  doc.text('GeneCapsule Climate Compliance Suite | ESG Technology Arm of Anasup Consulting (est. 2007) | Chennai, India', 105, 287, { align:'center' });
+  doc.text('www.genecapsule.com | RBIH Bank-Fintech Showcase 2026 | CONFIDENTIAL DRAFT', 105, 293, { align:'center' });
+
+  doc.save('GeneCapsule_RBI_Climate_Report_' + bankName.replace(/\s+/g,'_') + '.pdf');
+}
+
+// ── PILOT FORM ──
+function submitPilot() {
+  const name = document.getElementById('pf-name').value;
+  const bank = document.getElementById('pf-bank').value;
+  const email = document.getElementById('pf-email').value;
+  if (!name || !bank || !email) { alert('Please fill in Name, Institution Name and Email to submit.'); return; }
+  document.getElementById('pilot-success').style.display = 'flex';
+  document.querySelector('.pilot-form .btn-gold').style.display = 'none';
+}
+
+// ── INIT ON LOAD ──
 window.addEventListener('load', () => {
+  setTimeout(() => { initCharts(); selectScenario('1.5'); }, 400);
   document.querySelectorAll('.progress-fill').forEach(el => {
-    const w = el.style.width;
-    el.style.width = '0';
-    setTimeout(() => { el.style.width = w; }, 300);
+    const w = el.style.width; el.style.width = '0';
+    setTimeout(() => { el.style.width = w; }, 500);
   });
 });
 </script>
